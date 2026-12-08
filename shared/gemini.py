@@ -60,6 +60,12 @@ _RETRY_CODES = {408, 409, 429, 500, 502, 503, 504}
 _RETRY_TOKENS = ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "INTERNAL", "DEADLINE",
                  "TIMEOUT", "TIMED OUT", "CONNECTION", "RESET", "TEMPORARIL",
                  "OVERLOADED", "429", "500", "502", "503", "504",
+                 # DNS hiccups. Cloud Shell's resolver sometimes fails a lookup when
+                 # the six-group sweep opens its connections at once; the error is
+                 # "[Errno -3] Temporary failure in name resolution". Without this a
+                 # group is silently dropped from the sweep and the verdict is built
+                 # from whichever cameras happened to get through.
+                 "TEMPORARY FAILURE", "NAME RESOLUTION",
                  # Fresh-project Gemini Platform: the AI service agent that reads the gs://
                  # file is still provisioning ("try again in a few minutes"). This
                  # arrives as a 400 FAILED_PRECONDITION, so match it by message.
