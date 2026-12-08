@@ -35,10 +35,48 @@ identity — the livery only enriches the description.
 **Surface:** `_aggregate(...)`, plus a look at `correlator/fusion.py::recommend_flag`.
 **Spec:** return `state="cleared"` when no group sees a blockage but one sees the car
 recover / the line clear. Watch fusion stand the flag down on it.
-**Payoff:** run the Evans case (race-second 1373) — a big moment that *drives away* — and
-see the system correctly NOT throw a Safety Car. A recommender that cries wolf gets
-ignored. **Note the exception:** a telemetry `PROLONGED_STOP` is too strong to veto on a
+**Payoff:** hand your `_aggregate` three camera readings and watch what fusion does with
+each. No model call, so the answer is the same every time:
+
+```bash
+python - <<'PY'
+from datetime import datetime, timezone
+from shared.models import CorrelatedIncident, Observation, Modality, SignalType
+from shared.verifier_pkg import get_verifier_class
+from correlator import fusion
+
+Verifier = get_verifier_class()          # YOUR verifier (VERIFIER_PACKAGE)
+G = datetime(2024, 5, 12, 13, 4, 0, tzinfo=timezone.utc)
+
+def flag_for(signals, per_group):
+    verdict = Verifier._aggregate(per_group, [])
+    obs = [Observation(modality=Modality.TELEMETRY, signal=s, ts_utc=G, car_number=9,
+                       confidence=0.97, severity_hint=80) for s in signals]
+    inc = CorrelatedIncident(incident_id="t", ts_utc=G, car_numbers=[9], observations=obs,
+                             severity=80, video_verdict=verdict.state)
+    return verdict.state, fusion.recommend_flag(inc).flag.value
+
+recovered = {"grp_03": {"blockage": False, "cleared": True, "confidence": 0.9,
+                        "what_you_see": "A car spins, pauses, then drives away."}}
+nothing   = {"grp_03": {"blockage": False, "cleared": False}}
+
+print("stop + recovered on camera   ->", flag_for([SignalType.STOPPED_CAR], recovered))
+print("stop + nothing on camera     ->", flag_for([SignalType.STOPPED_CAR], nothing))
+print("prolonged stop + 'recovered' ->", flag_for([SignalType.STOPPED_CAR, SignalType.PROLONGED_STOP], recovered))
+PY
+```
+
+You want `('cleared', 'none')`, then `('unseen', 'double_yellow')`, then
+`('cleared', 'double_yellow')`. The first line is the veto: a camera that watched the car
+drive away stands the flag down. The second shows why `cleared` is worth building: a camera
+that saw nothing vetoes nothing. A recommender that cries wolf gets ignored. **Note the
+exception** in the third line: a telemetry `PROLONGED_STOP` is too strong to veto on a
 camera's say-so; fusion keeps persistence authoritative there. Ask yourself why.
+
+Then run the Evans case live (`--at 1373 --cars 9`), a big moment that *drives away*, and
+see the system correctly NOT throw a Safety Car. The model may well call it `unseen` rather
+than `cleared`, since Evans never fully stops; what matters is that no camera calls it
+blocked.
 
 ### [S] 5 — Honest error surfacing
 **Surface:** `_aggregate(...)`.
