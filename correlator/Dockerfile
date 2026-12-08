@@ -18,7 +18,7 @@ COPY solution/ ./solution/
 COPY correlator/ ./correlator/
 
 ENV PYTHONUNBUFFERED=1
-# The verifier + report narrative use Vertex Gemini (ADC, no API key).
+# The verifier + report narrative use Gemini on Gemini Platform (ADC, no API key).
 ENV GOOGLE_GENAI_USE_VERTEXAI=1
 # Deployed correlator runs the reference verifier unless overridden at deploy time.
 ENV VERIFIER_PACKAGE=solution.video_verifier

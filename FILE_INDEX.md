@@ -50,7 +50,7 @@ A map of every file and folder in this repo, one line each. Lost? Start here.
 | `shared/models.py` | Pydantic contracts (samples, observations, incident, flag, report). |
 | `shared/observation_bus.py` | Pub/Sub publishers + subscriber for the observation/incident buses. |
 | `shared/clock.py` | The sim clock (reads the simulator's race-time). |
-| `shared/gemini.py` | The Vertex Gemini client + async retry helper. |
+| `shared/gemini.py` | The Gemini Platform client + async retry helper. |
 | `shared/heartbeat.py` | Firestore agent-status heartbeats. |
 | `shared/lifecycle.py` | Graceful stop / idle watchdog / deadman for the services. |
 
@@ -62,7 +62,7 @@ A map of every file and folder in this repo, one line each. Lost? Start here.
 | `setup/all.sh` | ONE command: prints the Colab link, then runs steps 1–8, then verifies. |
 | `setup/print_colab_link.sh` | Prints the one-click notebook link (run it *in Cloud Shell*). |
 | `setup/1_enable_apis.sh` | Step 1 — enable APIs. |
-| `setup/2_provision_vertex_agent.sh` | Step 2 — **provision the Vertex AI service agent early** (defuses `FAILED_PRECONDITION`). |
+| `setup/2_provision_vertex_agent.sh` | Step 2 — **provision the Gemini Platform service agent early** (defuses `FAILED_PRECONDITION`). |
 | `setup/3_setup_firestore.sh` | Step 3 — Firestore. |
 | `setup/4_stage_mosaics.sh` | Step 4 — stage the CCTV mosaics into your bucket. |
 | `setup/5_deploy_state_writer.sh` | Step 5 — State Writer (worker pool). |
@@ -72,7 +72,7 @@ A map of every file and folder in this repo, one line each. Lost? Start here.
 | `setup/verify.sh`, `setup/verify_checks.py` | Data-layer green-light. |
 | `setup/_lib.sh` | Shared helpers (`require_activation`, `banner`). |
 | `deploy/*.sh` | The underlying worker scripts each setup step wraps. |
-| `deploy/provision_vertex_agent.sh` | The extracted Vertex service-agent provisioning (the landmine fix). |
+| `deploy/provision_vertex_agent.sh` | The extracted Gemini Platform service agent provisioning (the landmine fix). |
 | `deploy/deploy_app.sh` | Deploy the whole app tier (telemetry + correlator + console) — for the ship-it capstone. |
 | `deploy/deploy_correlator.sh` | Deploy the correlator to Cloud Run (Bonus 7). |
 | `deploy/verify_app.sh`, `deploy/verify_app_checks.py` | App-tier green-light (correlator-tolerant — it runs locally). |

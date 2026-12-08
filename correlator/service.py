@@ -57,7 +57,7 @@ GREEN_FLAG = datetime(2024, 5, 12, 13, 4, 0, tzinfo=timezone.utc)
 # the forward window has actually played — we confirm from what happened, not by
 # peeking ahead. Matches the verifier's ~50s tail plus a small margin.
 VERIFY_TAIL_S = 55.0
-# If the CCTV check can't RUN (e.g. a fresh-project Vertex service agent still
+# If the CCTV check can't RUN (e.g. a fresh-project Gemini Platform service agent still
 # provisioning), retry this many times (~a minute each) before giving up.
 VERIFY_MAX_ATTEMPTS = 3
 

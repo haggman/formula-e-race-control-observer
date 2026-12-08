@@ -27,7 +27,7 @@ running race and its plumbing; the **application layer** (provisioned by
               (worker pool)          (Pub/Sub)          (worker pool)    (Pub/Sub)
                                           ▲                  │                │
                         (verifier video reads) ──────────────┘                ▼
-                                                        Vertex Gemini    Race Control
+                                                        Gemini           Race Control
                                                         + gs:// mosaics  Console (svc) ──▶ browser
 ```
 
@@ -38,7 +38,7 @@ running race and its plumbing; the **application layer** (provisioned by
 - **Telemetry Observer** (worker pool) — the deterministic detector; publishes
   Observations to `fe-observations`.
 - **Correlator** (worker pool) — fuses observations, verifies stops on CCTV with
-  Vertex Gemini, publishes fused recommendations to `fe-incidents`.
+  Gemini on Gemini Platform, publishes fused recommendations to `fe-incidents`.
 - **Console** (service) — subscribes to both buses, renders the UI, and drives the
   simulator. The one URL you open.
 
@@ -68,7 +68,7 @@ gcloud config set project YOUR_NEW_PROJECT_ID
 source activate.sh
 ```
 
-`activate.sh` sets `PROJECT_ID` / `REGION`, builds the `.venv`, wires the Vertex
+`activate.sh` sets `PROJECT_ID` / `REGION`, builds the `.venv`, wires the Gemini Platform
 env, and — once the data layer is up — auto-discovers and caches `SIM_URL` and
 `MOSAICS_BUCKET` in `.env.local`. Re-`source` it any time; it's idempotent. If it
 warns that Application Default Credentials look stale, run
@@ -88,7 +88,7 @@ bash setup/all.sh
 That runs, in order (each is also runnable on its own and is idempotent):
 
 1. `setup/1_enable_apis.sh` — enable Run, Pub/Sub, Firestore, Cloud Build,
-   Artifact Registry, Vertex AI, Storage.
+   Artifact Registry, Gemini Platform, Storage.
 2. `setup/2_setup_firestore.sh` — Firestore in Native mode (the "now" store).
 3. `setup/3_deploy_state_writer.sh` — the State Writer worker pool.
 4. `setup/4_deploy_simulator.sh` — the telemetry simulator service.
@@ -123,7 +123,7 @@ That runs, in order:
    Pulls `fe-telemetry`, publishes `fe-observations`. SA:
    `pubsub.editor` + `datastore.user`.
 2. `deploy/deploy_correlator.sh` — worker pool `fe-correlator`. Subscribes
-   `fe-observations`, runs the Vertex video verifier against the mosaics, publishes
+   `fe-observations`, runs the Gemini Platform video verifier against the mosaics, publishes
    `fe-incidents`. SA adds `aiplatform.user` + `storage.objectViewer`; env carries
    `SIM_URL` and `MOSAICS_BUCKET`.
 3. `deploy/deploy_console.sh` — service `fe-console` (always-on, unauthenticated).
@@ -215,7 +215,7 @@ The cleanest reset is to delete the whole project.
 |---|---|---|
 | Console dots never turn **online** | Agents can't reach Firestore/Pub/Sub | Check `gcloud run worker-pools logs read ...`; re-run the agent's deploy script (IAM may still have been propagating). |
 | Recommendations never appear | Observer not publishing, or correlator not subscribed | Confirm the observer log shows "pulling" and the correlator shows "fusing"; both must be `--instances=1` and running. |
-| Video Agent stays empty on a stop | Correlator lacks `SIM_URL`, Vertex, or mosaics access | Ensure the simulator is deployed *before* the correlator; check `aiplatform.user` + `storage.objectViewer`; confirm `gs://${MOSAICS_BUCKET}/mosaics/` has 6 mp4s. |
+| Video Agent stays empty on a stop | Correlator lacks `SIM_URL`, Gemini Platform, or mosaics access | Ensure the simulator is deployed *before* the correlator; check `aiplatform.user` + `storage.objectViewer`; confirm `gs://${MOSAICS_BUCKET}/mosaics/` has 6 mp4s. |
 | Verifier fires too early / wrong window | `SIM_URL` was unset at correlator deploy | Redeploy the correlator after the simulator exists (`bash deploy/deploy_correlator.sh`). |
 | Jump/Resume buttons do nothing | Console has no `SIM_URL` | Redeploy the console after the simulator exists (`bash deploy/deploy_console.sh`). |
 | `worker-pools: command not found` / flag errors | Worker pools use `--instances=N`, **not** `--min/--max-instances` | Update gcloud (`gcloud components update`); the scripts already use the right flags. |

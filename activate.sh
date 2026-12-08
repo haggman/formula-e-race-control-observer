@@ -45,17 +45,17 @@ if [[ -f "$REQ_FILE" ]]; then
     fi
 fi
 
-# --- Vertex AI / Gemini (the video verifier + the reporter agent) ---
+# --- Gemini Platform / Gemini (the video verifier + the reporter agent) ---
 export GOOGLE_GENAI_USE_VERTEXAI=1
 export GOOGLE_CLOUD_PROJECT="$PROJECT_ID"
 export GOOGLE_CLOUD_LOCATION="${GOOGLE_CLOUD_LOCATION:-us-central1}"
 
-# --- ADC preflight — Python clients (Firestore/Vertex) use ADC, not gcloud
+# --- ADC preflight — Python clients (Firestore/Gemini Platform) use ADC, not gcloud
 # login. Stale ADC makes Firestore reads HANG silently. Catch it here. ---
 if ! timeout 8 gcloud auth application-default print-access-token >/dev/null 2>&1; then
     echo ""
     echo "  ⚠️  Application Default Credentials look stale or unavailable."
-    echo "      Python clients (Firestore/Vertex) will HANG on reads until fixed."
+    echo "      Python clients (Firestore/Gemini Platform) will HANG on reads until fixed."
     echo "      Run:  gcloud auth application-default login   then re-source."
     echo ""
 fi

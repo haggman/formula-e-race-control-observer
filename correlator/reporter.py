@@ -73,11 +73,11 @@ def _clean_narrative(text: str) -> str:
 
 
 def _llm_narrative(incident: CorrelatedIncident, flag, model: str | None) -> str:
-    """Gemini-drafted prose. Runs where Vertex/Gemini creds exist (Cloud Shell)."""
+    """Gemini-drafted prose. Runs where Gemini Platform creds exist (Cloud Shell)."""
     import os
-    from shared.gemini import make_client, retry_call
+    from shared.gemini import make_client, retry_call, thinking_config
 
-    model = model or os.environ.get("FE_REPORT_MODEL") or "gemini-3.5-flash"
+    model = model or os.environ.get("FE_REPORT_MODEL") or "gemini-4-hydrogen"
     facts = prompts.facts_block(
         incident_id=incident.incident_id,
         ts_utc=f"{incident.ts_utc:%Y-%m-%d %H:%M:%S}",
@@ -93,7 +93,8 @@ def _llm_narrative(incident: CorrelatedIncident, flag, model: str | None) -> str
     resp = retry_call(lambda: client.models.generate_content(
         model=model,
         contents=facts,
-        config={"system_instruction": prompts.SYSTEM_INSTRUCTION, "temperature": 0.2},
+        config={"system_instruction": prompts.SYSTEM_INSTRUCTION, "temperature": 0.2,
+                "thinking_config": thinking_config("FE_REPORT_THINKING", "medium")},
     ), what="report")
     return _clean_narrative(resp.text)
 

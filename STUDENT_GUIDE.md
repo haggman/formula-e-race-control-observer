@@ -261,8 +261,8 @@ veto (Bonus 4). The camera ids are what the reference mapping returns; yours sho
 |---|---|---|
 | Everything's broken / commands "not found" | forgot to activate | `source activate.sh` from the repo root — always the first fix |
 | Colab link opened the wrong project | clicked from these notes, not Cloud Shell | rerun `bash setup/print_colab_link.sh` and click it *in Cloud Shell* |
-| `400 FAILED_PRECONDITION: service agents are being provisioned` | fresh-project Vertex service agent still propagating | wait a few minutes (setup provisions it early; the verifier retries) — don't change your code |
-| `403 / permission denied` reading the mosaics | Vertex service agent lacks bucket read | rerun `bash setup/2_provision_vertex_agent.sh` |
+| `400 FAILED_PRECONDITION: service agents are being provisioned` | fresh-project Gemini Platform service agent still propagating | wait a few minutes (setup provisions it early; the verifier retries) — don't change your code |
+| `403 / permission denied` reading the mosaics | Gemini Platform service agent lacks bucket read | rerun `bash setup/2_provision_vertex_agent.sh` |
 | Gemini "hallucinated a crash" on a car doing 130 km/h | verified too early, or verified a non-stop | only verify a real *stop*, and after the window has played (Task 2) |
 | It's really slow (~60s per stop) | the sweep is sequential on purpose | that's **Bonus 1** — make it concurrent |
 | Flag never reaches Safety Car | verdict isn't returning `blocked`, or you didn't restart the correlator after editing | check the standalone CLI, then Ctrl-C + rerun `python -m correlator.service` |

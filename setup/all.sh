@@ -6,7 +6,7 @@
 #
 # Order matters (see docs/HACK_DESIGN.md §6):
 #   * the Colab link is printed FIRST, so you can start the notebook immediately;
-#   * the Vertex AI service agent is provisioned EARLY (step 2), so it has
+#   * the Gemini Platform service agent is provisioned EARLY (step 2), so it has
 #     propagated by the time you run a Gemini cell — otherwise the first gs:// read
 #     hits "400 FAILED_PRECONDITION: service agents are being provisioned";
 #   * the slow Cloud Run builds come last, while you're already working in the

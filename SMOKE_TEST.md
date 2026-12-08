@@ -39,7 +39,7 @@ VERIFIER_PACKAGE=solution.video_verifier \
 
 **PASS:** the starter raises `NotImplementedError` from `_prompt` (proof the student has
 real work); the solution prints **BLOCKED** with a Cam05 camera and a description.
-**FAIL:** the solution errors (check the Vertex service-agent grant), or returns `unseen`
+**FAIL:** the solution errors (check the Gemini Platform service agent grant), or returns `unseen`
 (check the mosaics staged + the `--at`/offsets).
 
 ## 4. The fusion policy (corroboration is the escalator)

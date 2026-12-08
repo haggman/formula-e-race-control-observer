@@ -13,13 +13,11 @@ google-cloud-pubsub>=2.25
 google-cloud-firestore>=2.19
 google-cloud-storage>=2.18
 
-# --- Agents (ADK + Vertex; A2A between observers and correlator) ---
-# Strict pin: ADK agent definition + A2A surface changed across 1.x.
-google-adk>=1.0,<2
-google-cloud-aiplatform[adk,agent_engines]>=1.70
-
-# --- Video observer (Gemini Live API, 1 FPS multimodal) ---
-google-genai>=0.8
+# --- Gemini (the video verifier + the report narrative) ---
+# The Gemini 4 models need google-genai 3.3+. This repo calls Gemini through
+# google-genai directly; nothing imports google-adk or google-cloud-aiplatform,
+# and both of their older pins cap google-genai below 3, so they are gone.
+google-genai>=3.3.0
 # Static ffmpeg binary (no system apt-get needed) for mosaic frame extraction.
 imageio-ffmpeg>=0.5
 

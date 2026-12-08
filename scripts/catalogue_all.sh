@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Full offline catalogue: telemetry + all 6 video groups + correlate, then bundle
 # the results for upload. Run from the repo root after `source activate.sh`
-# (needs ADC/Vertex + MOSAICS_BUCKET). Skips the UI, the simulator, and Pub/Sub.
+# (needs ADC/Gemini Platform + MOSAICS_BUCKET). Skips the UI, the simulator, and Pub/Sub.
 #
 #   bash scripts/catalogue_all.sh              # step=5s (default, ~576 calls/group)
 #   STEP=2 bash scripts/catalogue_all.sh       # finer coverage, ~2.5x the calls

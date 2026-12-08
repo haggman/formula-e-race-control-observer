@@ -2,7 +2,7 @@
 # Deploy the Correlator as a Cloud Run WORKER POOL.
 #
 # It SUBSCRIBEs fe-observations, fuses telemetry into incidents, and on a stop runs
-# the VIDEO VERIFIER (Vertex Gemini reading gs:// mosaic slices). It PUBLISHes
+# the VIDEO VERIFIER (Gemini on Gemini Platform reading gs:// mosaic slices). It PUBLISHes
 # fe-incidents (fused recommendations) + the verifier's video reads back onto
 # fe-observations (for the console's Video feed), and writes incidents/ +
 # agent_status/ to Firestore. It polls the simulator's /status for the race clock.
@@ -35,7 +35,7 @@ SIM_URL="${SIM_URL:-$(gcloud run services describe "$SIMULATOR_SERVICE" \
 
 echo "=================================================================="
 echo "Project: $PROJECT_ID   Region: $REGION"
-echo "Pool:    $POOL_NAME   (worker pool, Pub/Sub pull + Vertex Gemini)"
+echo "Pool:    $POOL_NAME   (worker pool, Pub/Sub pull + Gemini on Gemini Platform)"
 echo "In:      $OBSERVATIONS_TOPIC    Out: $INCIDENTS_TOPIC (+ $OBSERVATIONS_TOPIC)"
 echo "Mosaics: gs://${MOSAICS_BUCKET}/mosaics    Sim: ${SIM_URL:-(unset!)}"
 echo "SA:      $SA_EMAIL"
@@ -58,7 +58,7 @@ gcloud iam service-accounts describe "$SA_EMAIL" --project="$PROJECT_ID" >/dev/n
     || gcloud iam service-accounts create "$SA_NAME" \
         --display-name="Formula E Correlator" --project="$PROJECT_ID"
 
-echo ">>> Granting roles (Pub/Sub, Firestore, Vertex, mosaics read; retry for propagation)..."
+echo ">>> Granting roles (Pub/Sub, Firestore, Gemini Platform, mosaics read; retry for propagation)..."
 for role in roles/pubsub.editor roles/datastore.user roles/aiplatform.user roles/storage.objectViewer; do
     granted=0
     for attempt in 1 2 3 4 5 6; do
@@ -71,12 +71,12 @@ for role in roles/pubsub.editor roles/datastore.user roles/aiplatform.user roles
     echo "    granted $role"
 done
 
-# --- Vertex AI service agent: reads the gs:// mosaics ON GEMINI'S BEHALF -------
-# When Gemini reads a gs:// video, the *Vertex AI service agent* fetches the file
+# --- Gemini Platform service agent: reads the gs:// mosaics ON GEMINI'S BEHALF -------
+# When Gemini reads a gs:// video, the *Gemini Platform service agent* fetches the file
 # (not the correlator SA above), so IT needs mosaics read. On a fresh project this
 # agent must first be provisioned — otherwise the verifier hits
 # "400 FAILED_PRECONDITION: service agents are being provisioned".
-echo ">>> Provisioning the Vertex AI service agent + granting it mosaics read..."
+echo ">>> Provisioning the Gemini Platform service agent + granting it mosaics read..."
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 gcloud beta services identity create --service=aiplatform.googleapis.com \
     --project="$PROJECT_ID" >/dev/null 2>&1 || true
@@ -86,12 +86,12 @@ for attempt in 1 2 3 4 5 6; do
     if gcloud projects add-iam-policy-binding "$PROJECT_ID" \
         --member="serviceAccount:${AIPLATFORM_AGENT}" --role="roles/storage.objectViewer" \
         --condition=None --quiet >/dev/null 2>&1; then granted=1; break; fi
-    echo "    ...Vertex agent still provisioning — retry ${attempt}/6 in 10s"; sleep 10
+    echo "    ...Gemini Platform service agent still provisioning — retry ${attempt}/6 in 10s"; sleep 10
 done
 if [[ "$granted" == "1" ]]; then
     echo "    granted roles/storage.objectViewer to ${AIPLATFORM_AGENT}"
 else
-    echo "    WARNING: could not grant the Vertex agent storage read yet — it may still"
+    echo "    WARNING: could not grant the Gemini Platform service agent storage read yet — it may still"
     echo "             be provisioning (can take a few minutes on a fresh project)."
     echo "             Re-run this script shortly; the verifier retries automatically."
 fi

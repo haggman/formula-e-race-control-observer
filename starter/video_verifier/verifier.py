@@ -79,7 +79,7 @@ class VideoVerifier(VerifierBase):
         download, no ffmpeg, no local disk.
         """
         from google.genai import types
-        from shared.gemini import aretry_call
+        from shared.gemini import aretry_call, thinking_config
 
         start, end = max(0, t - lead), t + tail
         cams = self._cams(group_id)
@@ -92,8 +92,13 @@ class VideoVerifier(VerifierBase):
             contents=[types.Content(role="user",
                                     parts=[vpart,
                                            types.Part(text=_prompt(cams, t, start, end, cars))])],
-            config=types.GenerateContentConfig(temperature=0.2,
-                                               response_mime_type="application/json"),
+            # thinking: low is plenty for one bounded question about one clip
+            # (FE_VIDEO_THINKING overrides). temperature is kept for the 3.x
+            # fallback models; Gemini 4 is reported to ignore sampling settings.
+            config=types.GenerateContentConfig(
+                temperature=0.2,
+                response_mime_type="application/json",
+                thinking_config=thinking_config("FE_VIDEO_THINKING", "low")),
         ), what="verify")
 
         d = _parse(resp.text)

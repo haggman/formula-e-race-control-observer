@@ -1,5 +1,11 @@
 # Hack design brief — Challenge 3: Proactive Race Control Observer
 
+> **Update, 2026-12-08:** the repo has since moved to `gemini-4-hydrogen`,
+> google-genai 3.3+, and Google's current product names (Gemini Platform,
+> Agent Runtime). The decisions, findings, and test evidence below are the
+> record as written at the time: they keep the product names, model IDs, and
+> versions of that date, and have not been re-run.
+
 **Status:** design settled, ready to execute. This document is the handoff brief.
 The application is BUILT and WORKING (that's the reference solution). What remains
 is turning it into a hack: the `starter/` + `solution/` split, the notebook, the

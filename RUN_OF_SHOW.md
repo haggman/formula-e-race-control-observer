@@ -177,8 +177,8 @@ It's the best design argument in the hack; leave them chewing on it.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Anything weird for a student | not activated | `source activate.sh` — the universal fix |
-| `FAILED_PRECONDITION: service agents being provisioned` | fresh-project Vertex agent still propagating | wait a few minutes; setup provisions it early and the verifier retries. Not a code bug. |
-| Mosaic reads 403 | Vertex service agent lacks bucket read | `bash setup/2_provision_vertex_agent.sh` |
+| `FAILED_PRECONDITION: service agents being provisioned` | fresh-project Gemini Platform service agent still propagating | wait a few minutes; setup provisions it early and the verifier retries. Not a code bug. |
+| Mosaic reads 403 | Gemini Platform service agent lacks bucket read | `bash setup/2_provision_vertex_agent.sh` |
 | Colab opened the wrong project | link clicked from the guide, not Cloud Shell | `bash setup/print_colab_link.sh`, click in Cloud Shell |
 | Video column blank but logs say "CONFIRMED" | a publisher failed on startup (silent failure) | restart the correlator; check the fe-observations publisher line in its logs |
 | Flag won't escalate | verdict not `blocked`, or correlator not restarted after an edit | standalone CLI first; then Ctrl-C + rerun |

@@ -1,5 +1,11 @@
 # Hack 3 — Proactive Race Control Observer (Safety)
 
+> **Update, 2026-12-08:** the repo has since moved to `gemini-4-hydrogen`,
+> google-genai 3.3+, and Google's current product names (Gemini Platform,
+> Agent Runtime). The decisions, findings, and test evidence below are the
+> record as written at the time: they keep the product names, model IDs, and
+> versions of that date, and have not been re-run.
+
 > **Status:** Design phase. This is the living plan + progress doc for the third
 > Formula E hackathon. Concept validated against real data; not yet built.
 > Last updated: 2026-07-03.

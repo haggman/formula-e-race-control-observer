@@ -8,7 +8,7 @@ race-second loop — **no simulator, no Pub/Sub, no UI, no Cloud Run deploy.**
 ## Run it (Cloud Shell, in your Qwiklabs project)
 
 ```bash
-source activate.sh                 # ADC/Vertex + MOSAICS_BUCKET
+source activate.sh                 # ADC/Gemini Platform + MOSAICS_BUCKET
 bash scripts/catalogue_all.sh      # telemetry + all 6 video groups + correlate
 ```
 

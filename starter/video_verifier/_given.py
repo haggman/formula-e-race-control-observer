@@ -29,7 +29,7 @@ logging.basicConfig(level=logging.INFO,
 logging.getLogger("google_genai.models").setLevel(logging.WARNING)
 logger = logging.getLogger("video.verifier")
 
-DEFAULT_MODEL = "gemini-3.5-flash"
+DEFAULT_MODEL = "gemini-4-hydrogen"
 LEAD_S = 10          # seconds of context before the flagged stop
 TAIL_S = 50          # seconds after — long enough for a recovering car to clear
 
@@ -99,9 +99,9 @@ def _short_error(exc: Exception) -> str:
     s = str(exc)
     up = s.upper()
     if "BEING PROVISIONED" in up or "TRY AGAIN" in up:
-        return "Vertex AI service agent still provisioning — will retry"
+        return "Gemini Platform service agent still provisioning — will retry"
     if "PERMISSION" in up or "403" in up or "FORBIDDEN" in up:
-        return "permission denied reading the mosaics (check the Vertex service agent's storage access)"
+        return "permission denied reading the mosaics (check the Gemini Platform service agent's storage access)"
     if "NOT FOUND" in up or "404" in up or "NO SUCH" in up:
         return "mosaic file not found (is the bucket staged?)"
     return (s[:140] + "…") if len(s) > 141 else s

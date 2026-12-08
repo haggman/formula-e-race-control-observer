@@ -1,10 +1,10 @@
 """One place to build the Gemini client, so every agent hits the right endpoint.
 
-Newer Vertex models (Gemini 3.x, e.g. gemini-3.5-flash) are served on the GLOBAL
-endpoint, not regional ones — a us-central1 client 404s on them. So on Vertex we
-build the client with location=global (covers old and new models); override with
-FE_VERTEX_LOCATION if you need a specific region. Off Vertex, it's the Gemini
-Developer API (GOOGLE_API_KEY).
+Current Gemini models (e.g. gemini-4-hydrogen) are served on the GLOBAL endpoint
+and the us / eu multi-regions, not single regions — a us-central1 client 404s on
+them. So on Gemini Platform we build the client with location=global; override
+with FE_VERTEX_LOCATION (e.g. `us`) if you need another endpoint. Off Gemini
+Platform, it's the Gemini Developer API (GOOGLE_API_KEY).
 """
 from __future__ import annotations
 
@@ -30,6 +30,22 @@ def make_client():
     return genai.Client()          # Gemini Developer API via GOOGLE_API_KEY
 
 
+def thinking_config(env_var: str, default: str = "low"):
+    """The thinking level for one kind of call, as a types.ThinkingConfig.
+
+    gemini-4-hydrogen thinks at HIGH unless told otherwise. That is slower and
+    costlier than a bounded yes/no look at a video clip needs, so each caller
+    pins its own level: low | medium | high | xhigh. Setting the env var to
+    "default" returns None, which hands the choice back to the model.
+    """
+    from google.genai import types
+
+    level = os.environ.get(env_var, default).strip().upper()
+    if level in ("", "DEFAULT"):
+        return None
+    return types.ThinkingConfig(thinking_level=level)
+
+
 # ---------------------------------------------------------------------------
 # Retry with exponential backoff — wrap every generate_content call so a
 # transient 429/503/timeout doesn't kill a long run (or a full-race catalogue).
@@ -44,7 +60,7 @@ _RETRY_CODES = {408, 409, 429, 500, 502, 503, 504}
 _RETRY_TOKENS = ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "INTERNAL", "DEADLINE",
                  "TIMEOUT", "TIMED OUT", "CONNECTION", "RESET", "TEMPORARIL",
                  "OVERLOADED", "429", "500", "502", "503", "504",
-                 # Fresh-project Vertex: the AI service agent that reads the gs://
+                 # Fresh-project Gemini Platform: the AI service agent that reads the gs://
                  # file is still provisioning ("try again in a few minutes"). This
                  # arrives as a 400 FAILED_PRECONDITION, so match it by message.
                  "BEING PROVISIONED", "TRY AGAIN")

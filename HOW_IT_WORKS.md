@@ -218,7 +218,7 @@ Every one of these is a bug we actually shipped and then had to hunt down.
    was fine. **Make failure loud.**
 
 9. **Gemini reads `gs://` as itself, not as you.** When you pass a `gs://` URI, the
-   *Vertex AI service agent* fetches the file — a different identity from your
+   *Gemini Platform service agent* fetches the file — a different identity from your
    service account. On a fresh project it must be provisioned and granted read on the
    bucket, and that takes minutes to propagate. If you get
    `400 FAILED_PRECONDITION: service agents are being provisioned`, that's this, and
